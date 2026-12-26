@@ -1,0 +1,51 @@
+self.Plan = {
+  plane: true, // the team plane (plane.html) between cities
+  game: true, // the playable game (game.html) is part of the main page
+  rooms: {
+    hall: { n: 'Hallway', tag: [46, 6], at: [-64, 62, 0, 12], h: 10, spawn: [-46, 4, Math.PI / 2] },
+    home: { n: 'Clubhouse', t: 'Home', at: [-80, -36, -43, -1], h: 11, spawn: [-43.5, -10, Math.PI + .6] },
+    gym: { n: 'Weight room', t: 'Weights', at: [-103, -81, -21, -1], h: 10, spawn: [-86, -10, -Math.PI / 2 - .25] },
+    bath: { n: 'Showers', at: [-103, -81, -43, -22], h: 9.5, spawn: [-88, -32, -Math.PI / 2] },
+    office: { n: 'Manager', at: [-35, -19, -17, -1], h: 9, spawn: [-33, -9, Math.PI / 2] },
+    tunnel: { n: 'Home dugout', t: 'Dugout', at: [-64, -56, -68, -44], h: 8.6, spawn: [-60, -47, Math.PI] },
+    laundry: { n: 'Laundry', at: [-12, 13, -18, -1], h: 9.5, spawn: [0, -3, Math.PI + .3] },
+    vbath: { n: 'Back showers', tag: [18, -36], t: 'Back showers', at: [14, 27, -31, -1], h: 9, spawn: [16, -9, Math.PI * .8] },
+    vis: { n: 'Visitors', t: 'Visitors', at: [28, 62, -31, -1], h: 9.4, spawn: [33.5, -9.5, Math.PI - .75] },
+    vtunnel: { n: 'Visitor dugout', t: 'Their dugout', at: [40, 48, -56, -32], h: 8.4, spawn: [44, -35, Math.PI] },
+    gear: { n: 'Equipment', at: [-52, -34, 13, 27], h: 9.5, spawn: [-43.5, 18.5, 0] },
+    test: { n: 'Drug testing', t: 'Testing', at: [-22, -8, 13, 26], h: 9, spawn: [-16, 16.5, 0] },
+  },
+  doors: [
+    { a: 'home', b: 'hall', x: -46, w: 6 }, { a: 'vis', b: 'hall', x: 36, w: 4 }, { a: 'laundry', b: 'hall', x: 0, w: 5 }, { a: 'hall', b: 'gear', x: -43, w: 4 }, { a: 'hall', b: 'test', x: -15, w: 3.6 },
+    { a: 'tunnel', b: 'home', x: -60, w: 5 }, { a: 'vtunnel', b: 'vis', x: 44, w: 4 },
+    { a: 'gym', b: 'home', z: -8, w: 5 }, { a: 'bath', b: 'home', z: -34, w: 4 }, { a: 'home', b: 'office', z: -9, w: 3.6 }, { a: 'laundry', b: 'vbath', z: -9, w: 3.6 }, { a: 'vbath', b: 'vis', z: -24, w: 3.6 },
+  ],
+  spots: {
+    home: [['Feel out your teammates', 'Three questions each. Work out who\'s in and who\'d rat, then offer or walk away.', null, null, false, 'talk'], ['Ping pong', 'First to seven. Loser hears about it all day.', -74.6, -13.6, false, 'pong'], ['Season board', 'Schedule, standings and your numbers, on the big screen.', -44.2, -22, false, 'board'], ['Your locker', 'Upgrade yourself, pick your pitches, pack the brass knuckles.', -76.6, -38, true, 'locker']],
+    hall: [['The guard', 'Get past the desk without being seen going in. He looks away now and then.', 19.5, 6.5, true, 'info']],
+    vis: [['Beat up your rival', 'Get in, get it done, get out before anyone looks.', 53.6, -17.6, false, 'rival']],
+    vtunnel: [['Plant the corked bat', 'Slip it in their rack and let the umpire find it.', 44.5, -50, false, 'plant']],
+    test: [['Random drug test', 'He knows when the next one is. He also likes lunch.', -15, 19, false, 'test']],
+    gym: [['Train the natural way', 'Slower than the needle, but it lasts and it\'s legal.', -89, -8.4, false, 'lift']],
+    laundry: [['Disguise: their uniform', 'From across the room you\'re one of them. Up close you\'re not.', 10.4, -3.6, false, 'kit']],
+    gear: [['Disguise: a paper bag', 'Everybody stares, but nobody can say it was you.', -39.4, 21.4, false, 'bag'], ['Cork a bat', 'Drill, fill, plug. The neater the job, the better it works.', -43, 21, true, 'cork']],
+    office: [['Talk to the manager', 'Hit, pitch or both. Or ask for a trade.', -30.5, -7, true, 'boss']],
+    bath: [['Take a dose', 'The one place nobody asks questions.', -97.5, -29, true, 'dose']],
+    vbath: [['Cut the lights', 'Their clubhouse goes dark for half a minute.', 24.8, -18.4, true, 'lights']],
+    tunnel: [['Walk out to the game', 'Every game starts from here.', -60, -63, true, 'game']],
+  },
+  site: {
+    home: { base: 'home', safe: ['home', 'gym', 'bath', 'office'], off: (room, x) => room === 'vis' || room === 'vtunnel' || room === 'vbath' || room === 'hall' && x > 13, post: [38, -7], fight: { x: 52.5, z: -20, he: -16.6, cam: [[43.2, 5.6, -21], [41, 6.4, -22.5]], look: [52, -18.3], out: -Math.PI / 2 }, looks: null },
+    road: { base: 'vis', safe: ['vis', 'vbath', 'vtunnel'], off: (room, x) => ['home', 'gym', 'bath', 'office', 'tunnel', 'gear'].includes(room) || room === 'hall' && x < -23, post: [-48, -7], fight: { x: -73.2, z: -20.6, he: -17.2, cam: [[-63.9, 5.6, -21.6], [-61.7, 6.4, -23.1]], look: [-72.7, -18.9], out: Math.PI / 2 },
+      looks: { guard: [[90, 6], [-5, 5.5]], a: [[-90, 3.6], [-36, 4], [54, 5], [140, 2.4]], b: [[180, 5], [-56, 3.6], [70, 3], [-56, 3]] } },
+  },
+  road: {
+    vis: [['Feel out your teammates', 'Three questions each. Work out who\'s in and who\'d rat, then offer or walk away.', null, null, false, 'talk'], ['The schedule', 'Somebody taped it up. Standings and your numbers too.', 31.6, -12.4, false, 'board'], ['Your locker', 'It doesn\'t lock. Upgrade yourself, pick your pitches, check your bag.', 47.3, -27.6, true, 'locker'], ['Talk to the manager', 'No office on the road. He gets a bench.', 34.4, -23, true, 'boss']],
+    hall: [['Their guard', 'He watches their door now. He looks away now and then.', -36, 6, true, 'info']],
+    home: [['Beat up your rival', 'His building, his friends. Get in, get it done, get out.', -74.4, -19, false, 'rival']],
+    test: [['Random drug test', 'He travels with the league. He also likes lunch.', -15, 19, false, 'test']],
+    laundry: [['Disguise: their uniform', 'From across the room you\'re one of them. Up close you\'re not.', 10.4, -3.6, false, 'kit']],
+    vbath: [['Take a dose', 'Only what you packed. No hot water.', 20.6, -6, true, 'dose']],
+    vtunnel: [['Walk out to the game', 'They boo you from here on.', 44, -51, true, 'game']],
+  },
+};

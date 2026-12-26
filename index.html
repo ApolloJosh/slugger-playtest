@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>Slugger 2000s</title>
+<style>
+@font-face{font-family:Grad;src:url(Graduate.ttf)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#0b0a0c;overflow:hidden;overscroll-behavior:none}
+body{font-family:Grad,Georgia,serif;color:#f6efdc;-webkit-user-select:none;user-select:none}
+#stage{position:fixed;inset:0;touch-action:manipulation;cursor:pointer}
+#pic{position:absolute;inset:0;overflow:hidden}
+#v,#black{position:absolute;inset:0}
+#black{background:#050405;pointer-events:none}
+#box{position:absolute;left:50%;bottom:max(4.5vh,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(760px,88vw);min-height:92px;padding:18px 52px 18px 24px;background:rgba(18,16,20,.88);border:3px solid #d8c594;outline:3px solid #14110f;font-size:clamp(19px,2.5vw,27px);line-height:1.35;opacity:0;visibility:hidden}
+#box.on{opacity:1;visibility:visible}
+#next{position:absolute;right:20px;bottom:16px;width:0;height:0;border:10px solid transparent;border-top:14px solid #e8b64a;border-bottom:0;opacity:0}
+#next.on{opacity:1;animation:b 1s steps(2) infinite}
+@keyframes b{50%{opacity:.25}}
+button{font:inherit;font-size:16px;color:#f6efdc;background:rgba(18,16,20,.72);border:2px solid #d8c594;padding:0 16px;min-height:44px;cursor:pointer}
+button:focus-visible{outline:3px solid #e8b64a;outline-offset:2px}
+#bar{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;left:12px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;z-index:4;pointer-events:none}#bar button{pointer-events:auto}
+#skip{display:none}#skip.on{display:block}
+.card{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;padding:24px;z-index:3}
+.card.on{display:flex}
+#title{background:linear-gradient(rgba(12,9,10,.15),rgba(12,9,10,.62));border:0;width:100%;height:100%}
+#title.on{justify-content:flex-start;padding-top:9vh;gap:14px}
+h1{font-size:min(15vw,24vh);line-height:.95;font-weight:400;color:#f6efdc;text-shadow:0 .045em 0 #8c2f2b,0 .09em 0 #1a1214}
+#title span{font-size:20px}#title span[hidden]{display:none}#title small{font-size:14px;color:#c9bfa6}
+#bar [hidden]{display:none}#game{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:20;background:#0b0a0c}
+#debug{position:fixed;inset:0;z-index:40;background:#15120f;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 24px)}#debug[hidden]{display:none}#debug>div{width:min(760px,100%);margin:auto}#debug header{display:flex;justify-content:space-between;align-items:center}#debug h2{font-weight:400;font-size:28px;color:#f6efdc}#debug h3{font-weight:400;font-size:18px;color:#e8b64a;margin:18px 0 8px}#debug p{font-size:15px;line-height:1.35;color:#c9bfa6;margin:8px 0}#debug button{font:inherit;font-size:15px;line-height:1.15;color:#f6efdc;background:#1b171c;border:2px solid #d8c594;min-height:48px;padding:6px 10px;cursor:pointer}#debug .js{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}#debug .back{width:100%;background:#8c2f2b}
+#keep{position:fixed;inset:0;z-index:41;background:#15120f;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 24px)}#keep[hidden]{display:none}#keep>div{width:min(760px,100%);margin:auto}#keep header{display:flex;justify-content:space-between;align-items:center}#keep h2{font-weight:400;font-size:28px;color:#f6efdc}#keep h3{font-weight:400;font-size:18px;color:#e8b64a;margin:18px 0 8px}#keep p{font-size:15px;line-height:1.35;color:#c9bfa6;margin:8px 0}#keep button{font:inherit;font-size:15px;line-height:1.15;color:#f6efdc;background:#1b171c;border:2px solid #d8c594;min-height:48px;padding:6px 10px;cursor:pointer}#keep .js{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}#keep .back{width:100%;background:#8c2f2b}
+#keep textarea{width:100%;height:96px;font:13px/1.3 monospace;color:#f6efdc;background:#0f0d0b;border:2px solid #d8c594;padding:8px;margin:4px 0 8px;-webkit-user-select:text;user-select:text}#keep .sv{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #4a4234;font-size:16px}#keep .sv small{display:block;font-size:14px;color:#c9bfa6;margin-top:2px}#keep .sv button{min-width:76px}
+#keepl{position:fixed;inset:0;z-index:30;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;background:#0b0a0c;font-size:20px;line-height:1.35;text-align:center}#keepl[hidden],#keepw[hidden],#cont[hidden]{display:none}#keepl span{max-width:26em}
+#keepw{position:fixed;z-index:39;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 4px);font-size:14px;min-height:32px;padding:4px 12px;background:#8c2f2b;opacity:.92}
+#cont{position:absolute;z-index:4;left:50%;transform:translateX(-50%);bottom:max(5vh,calc(env(safe-area-inset-bottom,0px) + 16px));width:min(420px,calc(100vw - 32px));min-height:60px;font-size:19px;background:#8c2f2b}
+#load{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;background:#0b0a0c;z-index:5}
+@media (max-aspect-ratio:1/1){#pic{inset:0 0 auto 0;top:max(8vh,72px);height:min(62vh,118vw)}#box{bottom:auto;top:calc(max(8vh,72px) + min(62vh,118vw) + 16px);width:calc(100vw - 32px);min-height:112px;font-size:21px}#title{background:none}#title.on{padding-top:calc(max(8vh,72px) + min(62vh,118vw) + 24px)}h1{font-size:19vw}#title.signed{padding-top:calc(max(8vh,72px) + min(62vh,118vw) + 12px);gap:6px}#title.signed h1{font-size:min(19vw,9.2vh)}#title.signed small{display:none}}
+@media (max-height:480px){#box{min-height:64px;padding:12px 48px 12px 20px}#next{bottom:12px}}
+@media (prefers-reduced-motion:reduce){#next.on{animation:none}}
+/* the cover: one picture for tall screens, one for wide; the logo sits on top so it can slam in */
+#title,#title.on,#title.signed{padding:0;background:#05060c url(tex/cover/cover-tall.jpg) center 38%/cover;overflow:hidden}
+#title h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#title img{position:absolute;pointer-events:none;-webkit-user-select:none;user-select:none}
+#logo{width:min(96vw,54vh);left:50%;transform:translateX(-50%);bottom:max(14vh,calc(env(safe-area-inset-bottom,0px) + 96px));animation:slam .5s cubic-bezier(.2,.9,.3,1.2) both}
+#title span{position:absolute;left:0;right:0;bottom:max(8vh,calc(env(safe-area-inset-bottom,0px) + 52px));font-size:24px;text-shadow:0 2px 0 #1a1214,0 0 14px #000;animation:glow 1.6s ease-in-out infinite}
+#title span[hidden]{display:none}
+@keyframes slam{from{transform:translateX(-50%) scale(1.7);opacity:0}}@keyframes glow{50%{opacity:.45}}
+@media (min-aspect-ratio:13/20){#logo{width:44vh}}
+@media (min-aspect-ratio:1/1){#title,#title.on,#title.signed{background-image:url(tex/cover/cover-wide.jpg);background-position:center 12%}#logo{width:min(44vw,80vh);left:max(3vw,calc(50vw - 84vh));bottom:18vh;transform:none;animation-name:slamw}#title span{right:auto;left:max(3vw,calc(50vw - 84vh));width:min(44vw,80vh);bottom:9vh}#cont{bottom:4vh;left:calc(max(3vw,50vw - 84vh) + min(22vw,40vh));width:min(360px,44vw)}}
+@keyframes slamw{from{transform:scale(1.7);opacity:0}}
+@media (prefers-reduced-motion:reduce){#logo,#title span{animation:none}}
+#notes{position:fixed;inset:0;z-index:41;background:#15120f;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 24px)}#notes[hidden]{display:none}#notes>div{width:min(760px,100%);margin:auto}#notes header{display:flex;justify-content:space-between;align-items:center}#notes h2{font-weight:400;font-size:28px;color:#f6efdc}#notes h3{font-weight:400;font-size:18px;color:#e8b64a;margin:18px 0 8px}#notes p{font-size:15px;line-height:1.35;color:#c9bfa6;margin:8px 0}#notes button{font:inherit;font-size:15px;line-height:1.15;color:#f6efdc;background:#1b171c;border:2px solid #d8c594;min-height:48px;padding:6px 10px;cursor:pointer}#notes .js{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}#notes .back{width:100%;background:#8c2f2b}#notes textarea{width:100%;height:96px;font:13px/1.3 monospace;color:#f6efdc;background:#0f0d0b;border:2px solid #d8c594;padding:8px;margin:4px 0 8px;-webkit-user-select:text;user-select:text}#notes .sv{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #4a4234;font-size:16px}#notes .sv small{display:block;font-size:14px;color:#c9bfa6;margin-top:2px}#notes .sv button{min-width:76px}#notes textarea{height:170px;font:16px/1.4 sans-serif}#notes .in{white-space:pre-line}
+</style></head><body>
+<div id="stage"><div id="pic"><div id="v"></div><div id="black"></div></div>
+<div id="box" role="status"><span id="txt"></span><i id="next"></i></div>
+<div id="bar"><button id="mute">Sound</button><button id="club" hidden>Clubhouse</button><button id="play">Go to the tryout</button><button id="brawl" hidden>Brawl</button><button id="skip">Skip</button><button id="meb">Name and face</button><button id="sav">Saves</button><button id="dbg">Notes</button></div>
+<button id="cont" hidden>Continue</button>
+<button id="title" class="card"><h1>Slugger 2000s</h1><img id="logo" src="tex/cover/logo-2000s.webp" alt=""><span>Tap to start</span></button>
+<section id="debug" hidden></section><section id="keep" hidden></section><section id="notes" hidden></section><div id="keepl"><span>Finding your saved career</span><button hidden>Play now</button></div><button id="keepw" hidden>Not saved. Tap for a save code</button><div id="load">Loading</div></div>
+<script src="js/park3d.js"></script><script src="js/field.js"></script><script src="js/swing.js"></script><script src="js/kits.js"></script><script src="js/look.js"></script><script src="js/build.js"></script><script src="js/face.js"></script><script src="js/me.js"></script><script src="js/opening-sets.js"></script><script src="js/keep.js"></script><script src="js/debug.js"></script><script src="js/notes.js"></script><script src="js/sound.js"></script><script src="js/opening.js"></script>
+</body></html>

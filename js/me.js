@@ -1,0 +1,16 @@
+self.Me = (() => {
+  const KEY = 'slugger-me', HANDS = ['R', 'L', 'S'], FIRST = ['Duke', 'Buck', 'Rocky', 'Tex', 'Mickey', 'Vince', 'Cash', 'Dutch', 'Ace', 'Tito', 'Lou', 'Chip', 'Ray', 'Manny', 'Skeeter', 'Bo'], LAST = ['Hammond', 'Slamwell', 'Bigsby', 'Crusher', 'Longball', 'Delgado', 'Fontaine', 'Broadway', 'Steele', 'Moonshot', 'Vargas', 'Dinger', 'Whitlock', 'Bombs', 'Okafor', 'Thunder'];
+  const STAND = [1, 2, 2, 3, 3, 4, 4, 5, 5, 6], faces = () => self.Face && Face.FACES || STAND.map(skin => ({ skin })), hairs = () => self.Face && Face.HAIR || [];
+  const clean = (s, n = 14) => String(s ?? '').normalize('NFC').replace(/[^\p{L}\p{M} .'’-]/gu, '').replace(/’/g, '\'').replace(/\s+/g, ' ').trim().slice(0, n).trim(), any = a => a[Math.random() * a.length | 0];
+  let mem = null; const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || mem; } catch (e) { return mem; } };
+  const whole = o => { o = o || {}; const f = Math.round(+o.face), last = clean(o.last), first = clean(o.first); return { first: first || (last ? '' : 'The'), last: last || (first ? '' : 'Slugger'), face: f >= 0 && f < 10 ? f : 3, hair: hairs().length && !hairs().includes(o.hair) ? null : o.hair || null, bats: HANDS.includes(o.bats) ? o.bats : 'R' }; };
+  const get = () => whole(read()), has = () => !!read(), name = () => { const m = get(); return `${m.first} ${m.last}`.trim(); }, last = () => { const m = get(); return m.last || m.first; };
+  const heard = [], set = o => { mem = { ...whole({ ...(read() || {}), ...o }), v: 1 }; try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) { } again(); for (const f of heard) f(get()); return get(); };
+  const men = new Map(); let ready = false, trial = null; const who = () => trial || get(), skin = (m = who()) => faces()[m.face].skin || 3;
+  const put = man => { if (!ready) return; const m = who(); Face.wear(man, { face: m.face, ...(m.hair ? { hair: m.hair } : {}) }); };
+  const worn = self.Build && Build.wear; if (worn) Build.wear = (man, o = {}) => { if (o.me === false) return worn(man, o); men.set(man, { o }); worn(man, { ...o, skin: skin() }); put(man); return man; };
+  const again = () => { for (const [man, { o }] of [...men]) Build.wear(man, o); };
+  if (self.Face && Face.load) Promise.resolve(Face.load()).then(() => { ready = true; again(); }).catch(e => console.error(e));
+  let el = null; const open = (done, o = {}) => { if (el) return; el = document.createElement('iframe'); el.title = 'Your name and face'; el.name = 'slugger-me'; el.src = 'me.html' + (o.fresh ? '#new' : ''); el.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:35;background:#0b0a0c'; document.body.append(el); el.focus(); const f = e => { if (!el || e.source !== el.contentWindow || !/^slugger-me-/.test(e.data)) return; removeEventListener('message', f); el.remove(); el = null; mem = read(); again(); const yes = e.data === 'slugger-me-saved'; if (yes) for (const g of heard) g(get()); if (done) done(yes); }; addEventListener('message', f); };
+  return { get, set, has, name, last, open, skin, faces, hairs, clean, again, off: f => heard.push(f), dice: () => ({ first: any(FIRST), last: any(LAST) }), get up() { return !!el; }, get ready() { return ready; }, try(m) { trial = m && whole(m); again(); } };
+})();

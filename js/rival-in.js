@@ -1,0 +1,9 @@
+self.RivalIn = (club, q, k = 0) => {
+  if (q && q.real) { const id = q.real, mark = x => x.id === id ? { ...x, rival: 1 } : x; club.bats = club.bats.map(mark); club.sp = club.sp.map(mark); club.rp = club.rp.map(mark); const i = club.bats.findIndex(x => x.id === id), j = club.sp.findIndex(x => x.id === id), n = club.sp.length, t = k % n;
+    if (i >= 0) { if (q.out && (club.bench || []).length) { const b = club.bench.slice(), f = Math.max(0, b.findIndex(x => x.pos === club.bats[i].pos)); club.bats[i] = { ...b.splice(f, 1)[0], pos: club.bats[i].pos }; club.bench = b; return null; } q.spot = i + 1; return club.bats[i]; }
+    if (j >= 0) { if (q.out && n > 1) { club.sp = club.sp.filter(x => x.id !== id); return null; } const to = q.starts ? t : j === t ? (t + 1) % n : j; [club.sp[j], club.sp[to]] = [club.sp[to], club.sp[j]]; return club.sp[to]; }
+    if (q.out && club.rp.length > 4) { club.rp = club.rp.filter(x => x.id !== id); return null; } return club.rp.find(x => x.id === id) || null; }
+  if (!q || q.out || !q.r) return null; const p = { id: 'rv-' + q.id, n: q.name, pos: q.pos === 'DH' ? 'DH' : q.pos, b: q.b, t: q.t, r: q.r, look: [q.look.ht, q.look.wt, q.look.skin], rival: 1, ...(q.a ? { a: q.a } : {}) };
+  if (q.pos === 'SP') { club.sp = club.sp.slice(); q.starts ? club.sp[k % club.sp.length] = p : club.sp.push(p); return p; }
+  if (q.a) { club.rp = [p, ...club.rp.filter(x => x.pos !== 'CL' || q.pos !== 'CL')]; if (club.rp.length < 5) club.rp = [p, ...club.rp.slice(1)]; return p; }
+  const i = Math.max(0, club.bats.findIndex(x => x.pos === q.pos)), bats = club.bats.slice(), gone = bats.splice(i, 1)[0]; bats.splice(Math.min(3, bats.length), 0, { ...p, pos: gone.pos }); club.bats = bats; club.bench = [gone, ...(club.bench || [])]; q.spot = bats.findIndex(x => x.id === p.id) + 1; return p; };
