@@ -95,14 +95,14 @@ self.Scene = (() => {
       real = Math.min(real, .05); this.dt = real; this.clock += real; if (this.mode !== 'idle') this.t += real; const t = this.t, s = this.sw, go = (f, a) => f && f(a);
       if (this.mode === 'pitch' && !this.rlsd && t >= 0 && this.path) { this.rlsd = true; go(this.on.release); }
       if (s && !s.miss && !this.play && this.path) { const o = s.out; if (!s.ball) { s.from = this.meet(this.path(s.tc), s.tc).toArray(); s.ball = P.Phys.fly(o.ev, o.la, o.sp, s.from); } else if (t < s.tc) Defense.warm(s.ball, this.crew.F, !!o.foul, s.tc); }
-      if (s && !s.miss && !this.play && t >= s.tc) { const { from, ball, out: o } = s; this.play = { ev: o.ev, la: o.la, dir: o.sp, from, t: s.tc, ball, foul: !!o.foul }; if (!this.calm) this.S.shake = c01((o.ev - 72) / 40) * .2 + (o.ev >= 110 ? .3 : 0); go(this.on.contact, this.play); }
+      if (s && !s.miss && !this.play && t >= s.tc) { const { from, ball, out: o } = s; this.play = { ev: o.ev, la: o.la, dir: o.sp, from, t: s.tc, ball, foul: !!o.foul }; if (!this.calm) this.S.shake = c01((o.ev - 72) / 40) * .2 + (o.ev >= 110 ? .35 : .1 * c01((o.ev - 102) / 4)); go(this.on.contact, this.play); }
       if (this.hurt && !this.hurt.hit && t >= this.hurt.t) { this.hurt.hit = true; if (!this.calm) this.S.shake = .12; go(this.on.hbp); }
       if (this.path && !this.play && !this.mitted && !this.hurt && t >= this.Tm && !(s && !s.miss)) { this.mitted = true; go(this.on.mitt); }
       this.hitter(); this.runners(real); this.catcher(); this.pitcher(); this.crew.toGo = this.mode === 'pitch' ? -this.t : 9; this.crew.step(this.live ? this.t - this.play.t : 0, real, this.ballAt && t > 0 ? this.ballAt : null, this.clock); this.camera(real);
       const b = this.ball, live = this.play && t > this.play.t, o = new V(); this.where(t, o); b.visible = t > this.info.ballHiddenUntil && !this.ballGone; const d = this.S.pos.distanceTo(o), px = .24 / d / (2 * Math.tan(this.S.cam.fov * Math.PI / 360)) * this.S.h, held = live && this.live && this.crew.piece(t - this.play.t).k === 'held', big = t > 0 && !this.mitted && !held ? Math.max(1, (live ? 9 : 7.5) / px) : 1; b.scale.setScalar(Math.min(big, live ? 7 : 4)); this.ballAt = o;
       b.show(this.S, o, t > 0 && !live && this.path && !this.mitted ? Ball.turn({ man: this.pit, t, take: -9, out: { T: 0, v: new V(0, 0, 1), q: this.relQ } }) : live ? Ball.spin(this.relQ, new V(o.x, 0, o.z), t - this.play.t, { rps: 8 }) : Ball.hold(this.mitted ? this.cat : this.pit, this.mitted ? 'L' : this.arm, this.mitted));
       this.trail.forEach((m, i) => { const u = t - (i + 1) * (live ? .02 : .011), a = live ? this.play.t : 0; m.visible = b.visible && !this.mitted && !(this.hurt && this.hurt.hit) && u > a && t > 0 && !!this.path; if (m.visible) { if (this.where(u, m.position, 1)) m.scale.setScalar(b.scale.x); else m.visible = false; } });
-      if (this.fire) { this.fire.step(this); if (live && this.play.ev >= Fire.SET.BLAZE) this.trail.forEach(m => { m.visible = false; }); } // hard-hit balls burn: js/fire.js
+      if (this.fire) { this.fire.step(this); if (live && this.play.ev >= Fire.SET.CATCH[1] - 1) this.trail.forEach(m => { m.visible = false; }); } // hard-hit balls burn: js/fire.js
       this.S.draw(real);
     }
     camera(dt) {
@@ -113,7 +113,10 @@ self.Scene = (() => {
       } else if (this.view === 'throw') { const A = lay('throw'), B = lay('late'), k = ss(t, .02, this.D); g = [A[0].map((x, i) => mixn(x, B[0][i], k)), A[1].map((x, i) => mixn(x, B[1][i], k)), mixn(A[2], B[2], k)]; rate = 7; }
       else g = lay(this.view);
       const c = this.cam || (this.cam = [[...g[0]], [...g[1]], g[2]]), e = 1 - Math.exp(-dt * rate); const e2 = eye ? 1 - Math.exp(-dt * eye) : e; for (const i of [0, 1]) for (let j = 0; j < 3; j++) c[i][j] += (g[i][j] - c[i][j]) * (i ? e : e2); c[2] += (g[2] - c[2]) * e;
-      S.pos.set(...c[0]); S.look.set(...c[1]); S.cam.fov = c[2]; const o = this.shift || 0; S.cam.setViewOffset(S.w, S.h, 0, o, S.w, S.h); S.cam.updateProjectionMatrix();
+      S.pos.set(...c[0]); S.look.set(...c[1]); S.cam.fov = c[2];
+      if (pl && pl.ev >= 100 && u > .2 && this.ballAt && this.live && this.crew.piece(u).k === 'fly') { const b = this.ballAt, p = S.pos, L = S.look, far = Math.hypot(L.x - p.x, L.z - p.z), up = Math.atan2(b.y - p.y, Math.hypot(b.x - p.x, b.z - p.z)) - c[2] * Math.PI / 360 * .55, now = Math.atan2(L.y - p.y, far); if (up > now) L.y = p.y + Math.tan(now + (up - now) * ss(u, .2, .6)) * far;
+        const y0 = Math.atan2(L.x - p.x, L.z - p.z), off = Math.atan2(Math.sin(Math.atan2(b.x - p.x, b.z - p.z) - y0), Math.cos(Math.atan2(b.x - p.x, b.z - p.z) - y0)), side = Math.atan(Math.tan(c[2] * Math.PI / 360) * S.w / S.h) * .6, y1 = y0 + (Math.abs(off) > side ? off - Math.sign(off) * side : 0) * ss(u, .2, .6); L.x = p.x + Math.sin(y1) * far; L.z = p.z + Math.cos(y1) * far; } // and sideways
+      const o = this.shift || 0; S.cam.setViewOffset(S.w, S.h, 0, o, S.w, S.h); S.cam.updateProjectionMatrix();
     }
     chase(u, tall) {
       const o = this.live, F = VIEW.play, b = this.ballAt || new V(...this.play.ball.at(u)), T = [b.x, 3, b.z], end = o && (o.last || o.t); let D = F.near[tall ? 0 : 1], turn = 0, high = Math.max(0, b.y - 9), ang = F.angle[tall ? 0 : 1];

@@ -79,7 +79,7 @@
     cpu = D.hitter(p, { balls: G.st.balls, strikes: G.st.strikes, past: G.past, ...Skills.theirs(Skills.match(bat, man(crew()).p)), level: L.cpu }, r); G.past.push({ type: p.type, x: p.x, y: p.y }); if (G.past.length > 12) G.past.shift();
     const odds = ([a, b]) => c01(a - b * now.tough, .05, .9); if (cpu.swing && D.outBy(p.x, p.y) > .08 && r() < odds(SET.LAY)) cpu = { swing: false, guess: cpu.guess }; if (cpu.miss && G.st.strikes === 2 && r() < odds(SET.BATTLE)) { const w = hit(0, cpu).w; cpu.miss = false; cpu.err = (cpu.err < 0 ? -1 : 1) * (w.fair + w.foul) / 2; }
   }
-  const hit = (e, a) => { const o = D.swing(e, { ...a, x: p.x * side, y: p.y, tough: p.tough, move: p.move }, r); if (o.sp) o.sp *= side; return test ? { ...o, q: 'ball', foul: 0, pure: 1, sp: (r() - .5) * .9, ev: test + r() * 5, la: 12 + r() * 20 } : o; };
+  const hit = (e, a) => { const o = D.swing(e, { ...a, x: p.x * side, y: p.y, tough: p.tough, move: p.move }, r); if (o.sp) o.sp *= side; return test ? { ...o, q: 'ball', foul: 0, pure: 1, sp: (r() - .5) * .9, ev: test + r() * (test < 110 ? .8 : 5), la: 12 + r() * 20 } : o; };
   let test = 0; // the debug menu's hard hits: every swing in this visit comes off at this speed
   function cpuSwing() { const e = cpu.err; out = cpu.miss ? { q: 'miss' } : hit(e, { ...cpu, hung: p.hung }); if (S.swing(e, out) === 'reach') { out = { q: 'miss' }; S.swing(e, out); } cpu = null; }
   function tap() {
@@ -180,7 +180,7 @@
     tired() { late(7, N.home ? 0 : 1, 2, 1, [22, 20]); const m = G.staff[1].men[0]; m.n = 80; Object.assign(m.st, { o: 18, r: 1, h: 5, k: 6 }); Object.assign(G.p, { O: 18, ER: 1, H: 5, K: 6, BB: 1 }); G.dec = { club: 1, win: 'me', lose: G.staff[0].cur }; tire(); },
     plunked() { late(5, N.home ? 1 : 0, 2, 2, [18, 18 + SET.SPOT]); fake(false); }, plunker() { late(5, N.home ? 0 : 1, 2, 2, [18, 18]); fake(true); }, bench() { late(5, N.home ? 1 : 0, 2, 2, [18, 18 + SET.SPOT + 2]); stage(false); setArm(); return 'bench'; },
     cork() { late(5, N.home ? 1 : 0, 2, 2, [18, 18 + SET.SPOT]); },
-    hot() { this.cork(); test = 102; }, fire() { this.cork(); test = 111; }, burned() { late(5, N.home ? 0 : 1, 2, 2, [18, 18]); test = 111; },
+    hot() { this.cork(); test = 100.6; }, warm() { this.cork(); test = 105.6; }, fire() { this.cork(); test = 111; }, burned() { late(5, N.home ? 0 : 1, 2, 2, [18, 18]); test = 111; },
     ninth() { late(9, N.home ? 1 : 0, 2, 4, [31, 27 + SET.SPOT]); G.st.outs = 2; const n = who(1); G.st.bases = [1, 2, 3].map(i => (n - i + 8) % 9 + 1); G.dec = { club: 0, win: G.staff[0].cur, lose: G.staff[1].cur }; },
   };
 

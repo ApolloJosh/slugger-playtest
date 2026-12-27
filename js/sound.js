@@ -2,15 +2,15 @@
   const at = document.currentScript && document.currentScript.src || location.href, DIR = new URL(/\/js\//.test(at) ? '../snd/' : 'snd/', at).href;
   const PAGE = (location.pathname.match(/(\w+)\.html$/) || [0, 'index'])[1];
   const get = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
-  const TAKES = { bat0: 4, bat75: 4, bat90: 4, bat100: 4, bat110: 4, glove: 5, swing: 3, batdrop: 2, punch: 4, kick: 4, grunt: 3, effort: 4, stephall: 5, runhall: 5, stepdirt: 5, locker: 2, switch: 2, click: 3, cash: 2, chips: 3, tablebounce: 3 };
+  const TAKES = { bat0: 4, bat75: 4, bat90: 4, bat100: 4, batfire: 4, bat110: 4, glove: 5, swing: 3, batdrop: 2, punch: 4, kick: 4, grunt: 3, effort: 4, stephall: 5, runhall: 5, stepdirt: 5, locker: 2, switch: 2, click: 3, cash: 2, chips: 3, tablebounce: 3 };
   const LEVEL = { bat0: 1.3, glove: .9, swing: .7, pitch: .5, punch: .8, kick: .8, grunt: .5, effort: .5, stephall: 1.6, runhall: 1.5, stepdirt: 1.8, click: 1.2, homer: .62, cheer: .5, rise: .5, clap: .9, groan: .6, boo: .55, whistle: .4, locker: .6, door: .7, cash: .6, chime: .8, paddle: 1.1, tablebounce: 1 };
   const ALIAS = { 'pong-paddle': ['paddle', 0], 'pong-bounce': ['tablebounce', 0], 'pong-net': ['tablebounce', 1400] };
   const CROWD = { homer: 1, cheer: 1, rise: 1, groan: 1, boo: 1, clap: 1 };
   const SCENES = {
     title: { song: ['title', .8], ready: ['click'] },
     opening: { bed: ['field', .8], song: ['opening', .45], ready: ['stepdirt', 'click'] },
-    tryout: { bed: ['field', 1], ready: ['bat0', 'bat75', 'bat90', 'bat100', 'bat110', 'glove', 'swing', 'pitch', 'clap', 'batdrop', 'click'] },
-    park: { bed: ['park', 1], ready: ['bat0', 'bat75', 'bat90', 'bat100', 'bat110', 'glove', 'swing', 'pitch', 'homer', 'cheer', 'rise', 'groan', 'clap', 'click', 'slide'] },
+    tryout: { bed: ['field', 1], ready: ['bat0', 'bat75', 'bat90', 'bat100', 'batfire', 'bat110', 'glove', 'swing', 'pitch', 'clap', 'batdrop', 'click'] },
+    park: { bed: ['park', 1], ready: ['bat0', 'bat75', 'bat90', 'bat100', 'batfire', 'bat110', 'glove', 'swing', 'pitch', 'homer', 'cheer', 'rise', 'groan', 'clap', 'click', 'slide'] },
     club: { bed: ['hum', .8], radio: 'club', ready: ['stephall', 'runhall', 'locker', 'door', 'click', 'switch', 'cash', 'punch', 'grunt', 'fall', 'swing', 'whistle', 'paddle', 'tablebounce'] },
     brawl: { bed: ['mob', .9], song: ['brawl', .5], ready: ['punch', 'kick', 'grunt', 'effort', 'fall', 'fallslide', 'swing', 'whistle', 'boo', 'homer', 'click'] },
     plane: { bed: ['plane', 1], song: ['plane', .35], ready: ['carddeal', 'cardflip', 'shuffle', 'chips', 'chime', 'click'] },
@@ -21,10 +21,12 @@
   if (get('slugger-sound', true) === false) mix.on = false;
   let ctx, master, bus = {}, buf = {}, wait = {}, last = {}, live = {}, now = null, asked = null, dead = false;
 
+  let out = null, lent = null; const host = () => { try { return root.name === 'slugger' && root.parent !== root && root.parent.Sound && root.parent.Sound.lend ? root.parent.Sound.lend() : null; } catch (e) { return null; } };
+  S.unplug = () => { if (lent) { lent.disconnect(); lent = null; } }; S.lend = () => { if (!ctx) return null; S.unplug(); lent = ctx.createGain(); lent.connect(ctx.destination); return { ctx, out: lent }; };
   function build() {
-    ctx = new (root.AudioContext || root.webkitAudioContext)();
+    const h = host(); if (h) { ctx = h.ctx; out = h.out; } else ctx = new (root.AudioContext || root.webkitAudioContext)();
     const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -8; lim.knee.value = 6; lim.ratio.value = 12; lim.attack.value = .002; lim.release.value = .16;
-    master = ctx.createGain(); master.gain.value = mix.on ? .85 : 0; lim.connect(master); master.connect(ctx.destination);
+    master = ctx.createGain(); master.gain.value = mix.on ? .85 : 0; lim.connect(master); master.connect(out || ctx.destination);
     for (const k of ['music', 'fx', 'crowd', 'bed']) { bus[k] = ctx.createGain(); bus[k].connect(lim); }
     level();
   }
@@ -89,7 +91,7 @@
     }).catch(() => { a.busy = 0; a.miss = (a.miss || 0) + 1; if (a.miss > 5) { a.miss = 0; a.next = { i: (q.i + 1) % SONGS[a.k].length, n: 0, from: 0, first: 1 }; } });
   }
   function tone() { if (!air || !air.c.hi || air.k !== 'club') return; air.c.hi.frequency.setTargetAtTime(muffle < 1 ? 1100 : 6500, ctx.currentTime, .3); if (air.end) ramp(air.c.out.gain, SOUND.club * muffle, .3); }
-  root.addEventListener('pagehide', keep);
+  root.addEventListener('pagehide', () => { keep(); if (!out) return; out.disconnect(); for (const q of [...Object.values(live).map(h => h.s), ...(air ? air.src : [])]) try { q.stop(); } catch (e) { } });
   const LEN = {"park_loop": 28, "field_loop": 24, "mob_loop": 18, "gym_loop": 24, "hum_loop": 12, "plane_loop": 16, "drill_loop": 3.2, "breath_loop": 11.56, "music_title": 70.82086, "music_club": 80.01197, "music_club2": 77.53846, "music_plane": 76.8, "music_sneak": 69.81814, "music_brawl": 54.4, "music_work": 66.20612, "music_opening": 67.09678, "music_season": 59.38163, "music_win": 68.92306};
   S.scene = n => {
     asked = n; if (!ctx || ctx.state !== 'running' || dead || now === n || !SCENES[n]) return; now = n; const c = SCENES[n];
@@ -132,6 +134,7 @@
   const STEPS = [[110, 'bat110'], [100, 'bat100'], [90, 'bat90'], [75, 'bat75'], [-1e9, 'bat0']];
   S.crack = ev => {
     ev = +ev || 80; const [from, n] = STEPS.find(q => ev >= q[0]), more = Math.min(1, Math.max(0, (ev - Math.max(from, 55)) / 12)), q = S.play(n, { vol: .88 + .14 * more, rate: .985 + Math.random() * .03, loud: 1 });
+    if (ev >= 103 && ev < 110) S.play('batfire', { vol: Math.min(1, (ev - 102) / 4), rate: 1, loud: 1 });
     if (ev >= 100 && ctx) { const hold = ev >= 110 ? 900 : 450, k = ev >= 110 ? .3 : .5; for (const b of ['crowd', 'bed', 'music']) ramp(bus[b].gain, (b === 'music' ? mix.music : mix.crowd) * k, .015); setTimeout(() => { if (ctx) for (const b of ['crowd', 'bed', 'music']) ramp(bus[b].gain, b === 'music' ? mix.music : mix.crowd, .35); }, hold); }
     return q;
   };
@@ -184,6 +187,7 @@
     S.menu(m); m.querySelector('button').style.cssText = 'min-height:48px;font:16px Grad,serif;border:2px solid #d8c594;border-radius:0;background:#1b171c;color:#f6efdc'; b.append(m, btn('Done', 1, () => d.remove()), btn('Who made the sound and music', 0, () => S.credits())); d.append(b); document.body.append(d);
   };
   S.names = () => ({ takes: TAKES, scenes: SCENES }); S.state = () => ({ ctx: ctx && ctx.state, now, ready: Object.keys(buf).length, song: live.song && live.song.id, radio: air && { list: air.k, song: air.i, at: +spot().toFixed(1), heard: !!air.end }, bed: live.bed && live.bed.id });
-  S.tap = () => ctx && [ctx, master];
+  Object.defineProperty(S, 'started', { get: () => !!ctx }); S.tap = () => ctx && [ctx, master];
   root.Sound = S;
+  try { if (root.name === 'slugger' && root.parent !== root && root.parent.Sound.started) S.wake(); } catch (e) { }
 })(self);

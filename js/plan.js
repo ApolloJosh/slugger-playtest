@@ -22,7 +22,7 @@ self.Plan = {
   ],
   spots: {
     home: [['Feel out your teammates', 'Three questions each. Work out who\'s in and who\'d rat, then offer or walk away.', null, null, false, 'talk'], ['Ping pong', 'First to seven. Loser hears about it all day.', -74.6, -13.6, false, 'pong'], ['Season board', 'Schedule, standings and your numbers, on the big screen.', -44.2, -22, false, 'board'], ['Your locker', 'Upgrade yourself, pick your pitches, pack the brass knuckles.', -76.6, -38, true, 'locker']],
-    hall: [['The guard', 'Get past the desk without being seen going in. He looks away now and then.', 19.5, 6.5, true, 'info']],
+    hall: [['The guard', 'Walk up all you like. He only minds once you\'re past his desk, so don\'t go while he\'s watching their door.', 19.5, 6.5, true, 'info']],
     vis: [['Beat up your rival', 'Get in, get it done, get out before anyone looks.', 53.6, -17.6, false, 'rival']],
     vtunnel: [['Plant the corked bat', 'Slip it in their rack and let the umpire find it.', 44.5, -50, false, 'plant']],
     test: [['Random drug test', 'He knows when the next one is. He also likes lunch.', -15, 19, false, 'test']],
@@ -35,13 +35,13 @@ self.Plan = {
     tunnel: [['Walk out to the game', 'Every game starts from here.', -60, -63, true, 'game']],
   },
   site: {
-    home: { base: 'home', safe: ['home', 'gym', 'bath', 'office'], off: (room, x) => room === 'vis' || room === 'vtunnel' || room === 'vbath' || room === 'hall' && x > 13, post: [38, -7], fight: { x: 52.5, z: -20, he: -16.6, cam: [[43.2, 5.6, -21], [41, 6.4, -22.5]], look: [52, -18.3], out: -Math.PI / 2 }, looks: null },
-    road: { base: 'vis', safe: ['vis', 'vbath', 'vtunnel'], off: (room, x) => ['home', 'gym', 'bath', 'office', 'tunnel', 'gear'].includes(room) || room === 'hall' && x < -23, post: [-48, -7], fight: { x: -73.2, z: -20.6, he: -17.2, cam: [[-63.9, 5.6, -21.6], [-61.7, 6.4, -23.1]], look: [-72.7, -18.9], out: Math.PI / 2 },
-      looks: { guard: [[90, 6], [-5, 5.5]], a: [[-90, 3.6], [-36, 4], [54, 5], [140, 2.4]], b: [[180, 5], [-56, 3.6], [70, 3], [-56, 3]] } },
+    home: { base: 'home', safe: ['home', 'gym', 'bath', 'office'], off: (room, x) => room === 'vis' || room === 'vtunnel' || room === 'vbath' || room === 'hall' && x > 25, near: (room, x) => room === 'hall' && x > 13, post: [38, -7], fight: { x: 52.5, z: -20, he: -16.6, cam: [[43.2, 5.6, -21], [41, 6.4, -22.5]], look: [52, -18.3], out: -Math.PI / 2 }, looks: null },
+    road: { base: 'vis', safe: ['vis', 'vbath', 'vtunnel'], off: (room, x) => ['home', 'gym', 'bath', 'office', 'tunnel', 'gear'].includes(room) || room === 'hall' && x < -39.5, near: (room, x) => room === 'hall' && x < -23, post: [-48, -7], fight: { x: -73.2, z: -20.6, he: -17.2, cam: [[-63.9, 5.6, -21.6], [-61.7, 6.4, -23.1]], look: [-72.7, -18.9], out: Math.PI / 2 },
+      looks: { guard: [[90, 5], [-5, 3], [-138, 3.6]], a: [[-90, 3.6], [-36, 4], [54, 5], [140, 2.4]], b: [[180, 5], [-56, 3.6], [70, 3], [-56, 3]] } },
   },
   road: {
     vis: [['Feel out your teammates', 'Three questions each. Work out who\'s in and who\'d rat, then offer or walk away.', null, null, false, 'talk'], ['The schedule', 'Somebody taped it up. Standings and your numbers too.', 31.6, -12.4, false, 'board'], ['Your locker', 'It doesn\'t lock. Upgrade yourself, pick your pitches, check your bag.', 47.3, -27.6, true, 'locker'], ['Talk to the manager', 'No office on the road. He gets a bench.', 34.4, -23, true, 'boss']],
-    hall: [['Their guard', 'He watches their door now. He looks away now and then.', -36, 6, true, 'info']],
+    hall: [['Their guard', 'He watches their door now. Walk up all you like. He only minds once you\'re past him, so don\'t go while he\'s watching their door.', -36, 6, true, 'info']],
     home: [['Beat up your rival', 'His building, his friends. Get in, get it done, get out.', -74.4, -19, false, 'rival']],
     test: [['Random drug test', 'He travels with the league. He also likes lunch.', -15, 19, false, 'test']],
     laundry: [['Disguise: their uniform', 'From across the room you\'re one of them. Up close you\'re not.', 10.4, -3.6, false, 'kit']],
