@@ -42,7 +42,8 @@ h1{font-size:min(15vw,24vh);line-height:.95;font-weight:400;color:#f6efdc;text-s
 #title span{position:absolute;left:0;right:0;bottom:max(8vh,calc(env(safe-area-inset-bottom,0px) + 52px));font-size:24px;text-shadow:0 2px 0 #1a1214,0 0 14px #000;animation:glow 1.6s ease-in-out infinite}
 #title span[hidden]{display:none}
 @keyframes slam{from{transform:translateX(-50%) scale(1.7);opacity:0}}@keyframes glow{50%{opacity:.45}}
-@media (min-aspect-ratio:13/20){#logo{width:44vh}}
+@media (min-aspect-ratio:14/25){#logo{width:min(92vw,48vh)}}
+@media (min-aspect-ratio:13/20){#logo{width:39vh}}
 @media (min-aspect-ratio:1/1){#title,#title.on,#title.signed{background-image:url(tex/cover/cover-wide.jpg);background-position:center 12%}#logo{width:min(44vw,80vh);left:max(3vw,calc(50vw - 84vh));bottom:18vh;transform:none;animation-name:slamw}#title span{right:auto;left:max(3vw,calc(50vw - 84vh));width:min(44vw,80vh);bottom:9vh}#cont{bottom:4vh;left:calc(max(3vw,50vw - 84vh) + min(22vw,40vh));width:min(360px,44vw)}}
 @keyframes slamw{from{transform:scale(1.7);opacity:0}}
 @media (prefers-reduced-motion:reduce){#logo,#title span{animation:none}}
